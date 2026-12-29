@@ -1,0 +1,5 @@
+_gas_bridge/
+_legacy_apps_script/
+*.md
+!README.md
+.env*

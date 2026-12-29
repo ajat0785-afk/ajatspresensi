@@ -32,6 +32,11 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+.clasprc.json
+
+# legacy & gas bridge (keep bridge private)
+_gas_bridge/
+_legacy_apps_script/
 
 # vercel
 .vercel
