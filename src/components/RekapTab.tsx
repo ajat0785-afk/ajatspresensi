@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FileDown, FileText, RefreshCw } from "lucide-react";
 import { exportRekapWordAction } from "@/actions/rekap";
 import { downloadRekapPdf } from "@/lib/export-pdf";
+import { getMonthDayInfos } from "@/lib/holidays";
 import type { RekapResponse } from "@/types/presensi";
 
 export function RekapTab({
@@ -24,7 +25,8 @@ export function RekapTab({
   const [bulan, setBulan] = useState(defaultBulan);
   const [exporting, setExporting] = useState<"pdf" | "word" | null>(null);
 
-  const days = Array.from({ length: 31 }, (_, i) => i + 1);
+  const activeBulan = rekap?.bulanTahun || bulan;
+  const dayInfos = getMonthDayInfos(activeBulan);
 
   async function handleExportPdf() {
     if (exporting) return;
@@ -86,35 +88,53 @@ export function RekapTab({
   }
 
   const rows = rekap?.rows ?? [];
+  const totalS = rows.reduce((sum, r) => sum + r.S, 0);
+  const totalI = rows.reduce((sum, r) => sum + r.I, 0);
+  const totalA = rows.reduce((sum, r) => sum + r.A, 0);
+  const totalJml = rows.reduce((sum, r) => sum + r.jml, 0);
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#151b26]/85 p-4 sm:p-6 shadow-xl backdrop-blur-md">
+    <section className="surface-panel rounded-2xl p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base sm:text-lg font-semibold text-white">
-          Rekap Bulanan Format Resmi
-        </h2>
+        <div>
+          <h2 className="text-theme-primary text-base sm:text-lg font-semibold">
+            Rekap Bulanan Format Resmi
+          </h2>
+          <p className="text-theme-muted mt-0.5 text-[11px] sm:text-xs">
+            Keterangan: <strong className="text-emerald-500">✓</strong> = Hadir
+            | <strong className="text-amber-500">S</strong> = Sakit |{" "}
+            <strong className="text-sky-500">I</strong> = Izin |{" "}
+            <strong className="text-rose-500">A</strong> = Alpa |{" "}
+            <span className="cell-natl rounded px-1.5 py-0.5 font-medium">
+              Warna Merah
+            </span>{" "}
+            = Sabtu, Minggu &amp; Libur Nasional
+          </p>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="month"
             value={bulan}
             onChange={(e) => setBulan(e.target.value)}
-            className="rounded-xl border border-white/10 bg-[#0d1320] px-3 py-1.5 text-xs sm:text-sm text-slate-100 outline-none focus:border-emerald-400"
+            className="input-control rounded-xl px-3 py-1.5 text-xs sm:text-sm"
           />
           <button
             type="button"
             disabled={loading}
             onClick={() => void onLoadRekap(bulan, true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:border-emerald-400/60 hover:text-emerald-300 disabled:opacity-60"
+            className="btn-outline-theme inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-medium disabled:opacity-60"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+            />
             Muat Rekap
           </button>
           <button
             type="button"
             disabled={exporting !== null}
             onClick={handleExportPdf}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-400 disabled:opacity-60"
           >
             <FileDown className="h-3.5 w-3.5" />
             {exporting === "pdf" ? "Membuat..." : "Export PDF"}
@@ -123,7 +143,7 @@ export function RekapTab({
             type="button"
             disabled={exporting !== null}
             onClick={handleExportWord}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:border-emerald-400/60 hover:text-emerald-300 disabled:opacity-60"
+            className="btn-outline-theme inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-medium disabled:opacity-60"
           >
             <FileText className="h-3.5 w-3.5" />
             {exporting === "word" ? "Membuat..." : "Export Word (.doc)"}
@@ -131,34 +151,47 @@ export function RekapTab({
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-xl border border-white/10">
+      <div className="table-shell mt-4 overflow-x-auto rounded-xl">
         <table className="w-full border-collapse text-center text-[10px] sm:text-[11px]">
           <thead>
-            <tr className="bg-[#0b0f19]/90 text-slate-400">
-              <th className="border-b border-white/10 px-1.5 py-2">No</th>
-              <th className="border-b border-white/10 px-2 py-2 text-left min-w-[160px]">
+            <tr>
+              <th className="thead-cell px-2 py-2.5 font-semibold">No</th>
+              <th className="thead-cell px-2.5 py-2.5 text-left font-semibold min-w-[175px]">
                 Nama &amp; NIP
               </th>
-              <th className="border-b border-white/10 px-1.5 py-2">Pangkat</th>
-              <th className="border-b border-white/10 px-1.5 py-2">
+              <th className="thead-cell px-2 py-2.5 font-semibold">Pangkat</th>
+              <th className="thead-cell px-2 py-2.5 font-semibold">
                 Kelas/Mapel
               </th>
-              <th className="border-b border-white/10 px-1.5 py-2">Gol</th>
-              {days.map((d) => (
-                <th key={d} className="border-b border-white/10 px-1 py-2">
-                  {d}
-                </th>
-              ))}
-              <th className="border-b border-white/10 px-1.5 py-2 text-amber-300">
+              <th className="thead-cell px-2 py-2.5 font-semibold">Gol</th>
+              {dayInfos.map((info) => {
+                const holidayClass = !info.isValidDay
+                  ? "cell-inact"
+                  : info.isNationalHoliday
+                    ? "cell-natl"
+                    : info.isWeekend
+                      ? "cell-wknd"
+                      : "";
+                return (
+                  <th
+                    key={info.day}
+                    title={info.label}
+                    className={`thead-cell px-1.5 py-2.5 font-semibold ${holidayClass}`}
+                  >
+                    {info.day}
+                  </th>
+                );
+              })}
+              <th className="thead-cell px-2 py-2.5 font-bold text-amber-500">
                 S
               </th>
-              <th className="border-b border-white/10 px-1.5 py-2 text-sky-300">
+              <th className="thead-cell px-2 py-2.5 font-bold text-sky-500">
                 I
               </th>
-              <th className="border-b border-white/10 px-1.5 py-2 text-rose-300">
+              <th className="thead-cell px-2 py-2.5 font-bold text-rose-500">
                 A
               </th>
-              <th className="border-b border-white/10 px-1.5 py-2">Jml</th>
+              <th className="thead-cell px-2 py-2.5 font-bold">Jml</th>
             </tr>
           </thead>
           <tbody>
@@ -166,7 +199,7 @@ export function RekapTab({
               <tr>
                 <td
                   colSpan={40}
-                  className="px-3 py-6 text-center text-slate-400"
+                  className="text-theme-muted px-3 py-8 text-center"
                 >
                   {loading
                     ? "Menyusun matriks rekap..."
@@ -174,60 +207,95 @@ export function RekapTab({
                 </td>
               </tr>
             ) : (
-              rows.map((r) => (
-                <tr
-                  key={r.id_pegawai}
-                  className="border-b border-white/5 hover:bg-white/[0.02]"
-                >
-                  <td className="px-1.5 py-2 text-slate-300">{r.no}</td>
-                  <td className="px-2 py-2 text-left">
-                    <div className="font-semibold text-slate-100">
-                      {r.nama_lengkap}
-                    </div>
-                    <div className="font-mono text-[10px] text-slate-400">
-                      {r.nip}
-                    </div>
+              <>
+                {rows.map((r) => (
+                  <tr key={r.id_pegawai} className="tbody-row">
+                    <td className="text-theme-secondary px-2 py-2.5 align-middle">
+                      {r.no}
+                    </td>
+                    <td className="px-2.5 py-2.5 text-left align-middle">
+                      <div className="text-theme-primary font-semibold">
+                        {r.nama_lengkap}
+                      </div>
+                      <div className="text-theme-muted font-mono text-[10px]">
+                        {r.nip}
+                      </div>
+                    </td>
+                    <td className="text-theme-secondary px-2 py-2.5 whitespace-nowrap align-middle">
+                      {r.pangkat}
+                    </td>
+                    <td className="text-theme-secondary px-2 py-2.5 whitespace-nowrap align-middle">
+                      {r.guru_kelas_mapel}
+                    </td>
+                    <td className="text-theme-secondary px-2 py-2.5 align-middle">
+                      {r.golongan}
+                    </td>
+                    {dayInfos.map((info) => {
+                      const v = r.days[info.day] || "";
+                      const holidayClass = !info.isValidDay
+                        ? "cell-inact"
+                        : info.isNationalHoliday
+                          ? "cell-natl"
+                          : info.isWeekend
+                            ? "cell-wknd"
+                            : "";
+                      return (
+                        <td
+                          key={info.day}
+                          title={info.label}
+                          className={`px-1 py-2.5 font-bold align-middle ${holidayClass} ${
+                            v === "H"
+                              ? "text-emerald-500"
+                              : v === "S"
+                                ? "text-amber-500"
+                                : v === "I"
+                                  ? "text-sky-500"
+                                  : v === "A"
+                                    ? "text-rose-500"
+                                    : ""
+                          }`}
+                        >
+                          {v === "H" ? "✓" : v}
+                        </td>
+                      );
+                    })}
+                    <td className="px-2 py-2.5 font-semibold text-amber-500 align-middle">
+                      {r.S}
+                    </td>
+                    <td className="px-2 py-2.5 font-semibold text-sky-500 align-middle">
+                      {r.I}
+                    </td>
+                    <td className="px-2 py-2.5 font-semibold text-rose-500 align-middle">
+                      {r.A}
+                    </td>
+                    <td className="text-theme-primary px-2 py-2.5 font-bold align-middle">
+                      {r.jml}
+                    </td>
+                  </tr>
+                ))}
+
+                {/* Baris Total Sebulan Penuh */}
+                <tr className="thead-cell">
+                  <td
+                    colSpan={36}
+                    className="text-theme-primary px-3 py-2.5 text-right font-bold"
+                  >
+                    TOTAL REKAP BULAN INI
                   </td>
-                  <td className="px-1.5 py-2 text-slate-300">{r.pangkat}</td>
-                  <td className="px-1.5 py-2 text-slate-300">
-                    {r.guru_kelas_mapel}
+                  <td className="px-2 py-2.5 font-bold text-amber-500">
+                    {totalS}
                   </td>
-                  <td className="px-1.5 py-2 text-slate-300">{r.golongan}</td>
-                  {days.map((d) => {
-                    const v = r.days[d] || "";
-                    return (
-                      <td
-                        key={d}
-                        className={`px-1 py-2 font-semibold ${
-                          v === "H"
-                            ? "text-emerald-300"
-                            : v === "S"
-                              ? "text-amber-300"
-                              : v === "I"
-                                ? "text-sky-300"
-                                : v === "A"
-                                  ? "text-rose-300"
-                                  : "text-slate-600"
-                        }`}
-                      >
-                        {v === "H" ? "•" : v}
-                      </td>
-                    );
-                  })}
-                  <td className="px-1.5 py-2 font-semibold text-amber-300">
-                    {r.S}
+                  <td className="px-2 py-2.5 font-bold text-sky-500">
+                    {totalI}
                   </td>
-                  <td className="px-1.5 py-2 font-semibold text-sky-300">
-                    {r.I}
+                  <td className="px-2 py-2.5 font-bold text-rose-500">
+                    {totalA}
                   </td>
-                  <td className="px-1.5 py-2 font-semibold text-rose-300">
-                    {r.A}
-                  </td>
-                  <td className="px-1.5 py-2 font-bold text-slate-100">
-                    {r.jml}
+                  <td className="text-theme-primary px-2 py-2.5 font-bold">
+                    {totalJml}
                   </td>
                 </tr>
-              ))
+              </>
             )}
           </tbody>
         </table>

@@ -124,4 +124,6 @@ Semua nama tabel menggunakan *snake_case* standar Postgres (tanpa merusak strukt
 - **Log Pembaruan Resmi:**
   - Migrasi penuh frontend & backend GAS ke Next.js 16 + Drizzle + Neon PostgreSQL (`export const dynamic = "force-dynamic"`).
   - Penambahan kompresi foto browser + endpoint `/api/upload` menuju Google Drive `lh3` & backup Google Sheets via GAS Bridge.
-  - Export Rekap Bulanan ke PDF (`jspdf` + `jspdf-autotable`) dan Word (`.doc`) resmi.
+  - Export Rekap Bulanan ke PDF (`jspdf` + `jspdf-autotable`) dan Word (`.doc`) resmi: simbol Hadir `✓` (vektor di PDF), baris Total bulanan S/I/A/Jml, tanpa teks instansi di bawah `Catatan:`, dan pewarnaan kolom tanggal libur.
+  - Penambahan detektor akhir pekan & Hari Libur Nasional Indonesia (`src/lib/holidays.ts`) di halaman Presensi Harian (tetap dapat input presensi) dan tabel Rekap.
+  - Penambahan tombol **Siang / Malam** (Light / Dark Mode) sejajar dengan tombol `Refresh` dan `Keluar` pada topbar serta perapian seluruh tabel.

@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   CalendarCheck2,
   ClipboardList,
   FileSpreadsheet,
   LogOut,
   Menu,
+  Moon,
   RefreshCw,
+  Sun,
   Users,
 } from "lucide-react";
 import { logoutPegawaiAction } from "@/actions/auth";
@@ -34,6 +36,7 @@ import type {
 } from "@/types/presensi";
 
 type TabId = "dashboard" | "riwayat" | "rekap" | "pegawai";
+type ThemeMode = "dark" | "light";
 
 interface InitialBundle {
   today: string;
@@ -51,6 +54,25 @@ interface RiwayatSlice {
 }
 
 const RIWAYAT_LIMIT = 15;
+
+function subscribeTheme(callback: () => void) {
+  window.addEventListener("sdn2-theme-change", callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener("sdn2-theme-change", callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+function getThemeSnapshot(): ThemeMode {
+  return document.documentElement.classList.contains("light")
+    ? "light"
+    : "dark";
+}
+
+function getServerThemeSnapshot(): ThemeMode {
+  return "dark";
+}
 
 export function PresensiApp({
   initialUser,
@@ -75,6 +97,11 @@ export function PresensiApp({
     initialData?.myToday ?? null
   );
 
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
+  );
   const [activeTab, setActiveTab] = useState<TabId>("dashboard");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -101,6 +128,18 @@ export function PresensiApp({
     title: string;
   } | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
+
+  const toggleTheme = useCallback(() => {
+    const next: ThemeMode = getThemeSnapshot() === "dark" ? "light" : "dark";
+    try {
+      localStorage.setItem("sdn2_theme", next);
+    } catch {
+      // ignore storage failure
+    }
+    document.documentElement.classList.remove("light", "dark");
+    document.documentElement.classList.add(next);
+    window.dispatchEvent(new Event("sdn2-theme-change"));
+  }, []);
 
   const showToast = useCallback(
     (message: string, tone: "info" | "error" = "info") => {
@@ -225,7 +264,6 @@ export function PresensiApp({
     [handleLogout, showToast]
   );
 
-  // Muat riwayat awal sekali saat user sudah login dari SSR
   useEffect(() => {
     if (user && bulanTahun && riwayatItems.length === 0) {
       void loadRiwayat(bulanTahun, "", true, false);
@@ -242,7 +280,6 @@ export function PresensiApp({
   }
 
   function handlePresensiSaved(record: PresensiRecord) {
-    // Optimistic UI & cache invalidation
     if (record.id_pegawai === user?.id_pegawai && record.tanggal === today) {
       setMyToday(record);
     }
@@ -264,6 +301,8 @@ export function PresensiApp({
     return (
       <>
         <LoginView
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onSuccess={(loggedUser) => {
             setUser(loggedUser);
             void loadInitialBundle(true);
@@ -276,7 +315,12 @@ export function PresensiApp({
   }
 
   const isAdmin = user.role === "Admin";
-  const tabs: { id: TabId; label: string; icon: React.ReactNode; adminOnly?: boolean }[] = [
+  const tabs: {
+    id: TabId;
+    label: string;
+    icon: React.ReactNode;
+    adminOnly?: boolean;
+  }[] = [
     {
       id: "dashboard",
       label: "Presensi Harian",
@@ -305,39 +349,57 @@ export function PresensiApp({
   return (
     <div className="mx-auto w-full max-w-6xl px-3 sm:px-5 py-4 sm:py-6">
       {/* Topbar */}
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#151b26]/90 px-4 py-3.5 shadow-xl backdrop-blur-md">
+      <header className="surface-panel mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5">
         <div>
-          <div className="inline-flex items-center rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+          <div className="badge-brand inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
             {pengaturan?.Nama_Sekolah || "SD NEGERI 2 CIMAREL"}
           </div>
-          <div className="mt-1 text-base sm:text-lg font-bold text-white">
+          <div className="text-theme-primary mt-1 text-base sm:text-lg font-bold">
             {user.nama_lengkap}
           </div>
-          <div className="text-xs text-slate-400">
+          <div className="text-theme-muted text-xs">
             {user.id_pegawai} • {user.guru_kelas_mapel} • Role: {user.role}
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* Tombol sejajar: Siang/Malam, Refresh, Keluar */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={
+              theme === "dark" ? "Ganti ke Mode Siang" : "Ganti ke Mode Malam"
+            }
+            className="btn-outline-theme inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-3.5 w-3.5 text-amber-400" />
+            ) : (
+              <Moon className="h-3.5 w-3.5 text-indigo-500" />
+            )}
+            <span>{theme === "dark" ? "Siang" : "Malam"}</span>
+          </button>
+
           <button
             type="button"
             disabled={refreshing}
             onClick={() => void loadInitialBundle(true)}
             title="Sinkronkan ulang data"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-emerald-400/60 hover:text-emerald-300 disabled:opacity-60"
+            className="btn-outline-theme inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium disabled:opacity-60"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
             />
-            <span className="hidden sm:inline">Refresh</span>
+            <span>Refresh</span>
           </button>
+
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-rose-400/60 hover:text-rose-300"
+            className="btn-outline-theme inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium hover:!border-rose-400/60 hover:!text-rose-500"
           >
             <LogOut className="h-3.5 w-3.5" />
-            Keluar
+            <span>Keluar</span>
           </button>
         </div>
       </header>
@@ -350,10 +412,8 @@ export function PresensiApp({
               key={tab.id}
               type="button"
               onClick={() => handleSwitchTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${
-                activeTab === tab.id
-                  ? "border-emerald-400 bg-emerald-400/15 text-emerald-300"
-                  : "border-white/10 bg-[#151b26] text-slate-400 hover:border-white/25 hover:text-slate-200"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${
+                activeTab === tab.id ? "badge-brand" : "btn-outline-theme"
               }`}
             >
               {tab.icon}
@@ -366,10 +426,8 @@ export function PresensiApp({
               key={tab.id}
               type="button"
               onClick={() => handleSwitchTab(tab.id)}
-              className={`hidden sm:inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${
-                activeTab === tab.id
-                  ? "border-emerald-400 bg-emerald-400/15 text-emerald-300"
-                  : "border-white/10 bg-[#151b26] text-slate-400 hover:border-white/25 hover:text-slate-200"
+              className={`hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${
+                activeTab === tab.id ? "badge-brand" : "btn-outline-theme"
               }`}
             >
               {tab.icon}
@@ -384,10 +442,10 @@ export function PresensiApp({
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Menu lainnya"
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ${
                 activeTab === "rekap" || activeTab === "pegawai"
-                  ? "border-emerald-400 bg-emerald-400/15 text-emerald-300"
-                  : "border-white/10 bg-[#151b26] text-slate-300"
+                  ? "badge-brand"
+                  : "btn-outline-theme"
               }`}
             >
               <Menu className="h-4 w-4" />
@@ -395,7 +453,7 @@ export function PresensiApp({
             </button>
 
             {mobileMenuOpen && (
-              <div className="absolute right-0 top-11 z-40 w-48 rounded-xl border border-white/15 bg-[#151b26] p-1.5 shadow-2xl">
+              <div className="surface-panel absolute right-0 top-11 z-40 w-48 rounded-xl p-1.5">
                 {visibleTabs.slice(2).map((tab) => (
                   <button
                     key={tab.id}
@@ -403,8 +461,8 @@ export function PresensiApp({
                     onClick={() => handleSwitchTab(tab.id)}
                     className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold ${
                       activeTab === tab.id
-                        ? "bg-emerald-400/15 text-emerald-300"
-                        : "text-slate-200 hover:bg-white/5"
+                        ? "badge-brand"
+                        : "text-theme-secondary hover:opacity-80"
                     }`}
                   >
                     {tab.icon}
@@ -419,37 +477,43 @@ export function PresensiApp({
 
       {/* Grid Statistik Kompak (2-3 kolom di HP, 5 kolom di desktop) */}
       <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 sm:gap-3">
-        <div className="rounded-2xl border border-white/10 bg-[#151b26]/85 p-3.5 shadow-lg">
-          <div className="text-[11px] sm:text-xs text-slate-400">
+        <div className="surface-panel rounded-2xl p-3.5">
+          <div className="text-theme-muted text-[11px] sm:text-xs">
             Pegawai Aktif
           </div>
-          <div className="mt-1 text-xl sm:text-2xl font-bold text-white">
+          <div className="text-theme-primary mt-1 text-xl sm:text-2xl font-bold">
             {stats.total}
           </div>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#151b26]/85 p-3.5 shadow-lg">
-          <div className="text-[11px] sm:text-xs text-slate-400">
+        <div className="surface-panel rounded-2xl p-3.5">
+          <div className="text-theme-muted text-[11px] sm:text-xs">
             Hadir Hari Ini
           </div>
-          <div className="mt-1 text-xl sm:text-2xl font-bold text-emerald-300">
+          <div className="mt-1 text-xl sm:text-2xl font-bold text-emerald-500">
             {stats.H}
           </div>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#151b26]/85 p-3.5 shadow-lg">
-          <div className="text-[11px] sm:text-xs text-slate-400">Sakit (S)</div>
-          <div className="mt-1 text-xl sm:text-2xl font-bold text-amber-300">
+        <div className="surface-panel rounded-2xl p-3.5">
+          <div className="text-theme-muted text-[11px] sm:text-xs">
+            Sakit (S)
+          </div>
+          <div className="mt-1 text-xl sm:text-2xl font-bold text-amber-500">
             {stats.S}
           </div>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-[#151b26]/85 p-3.5 shadow-lg">
-          <div className="text-[11px] sm:text-xs text-slate-400">Izin (I)</div>
-          <div className="mt-1 text-xl sm:text-2xl font-bold text-sky-300">
+        <div className="surface-panel rounded-2xl p-3.5">
+          <div className="text-theme-muted text-[11px] sm:text-xs">
+            Izin (I)
+          </div>
+          <div className="mt-1 text-xl sm:text-2xl font-bold text-sky-500">
             {stats.I}
           </div>
         </div>
-        <div className="col-span-2 sm:col-span-1 rounded-2xl border border-white/10 bg-[#151b26]/85 p-3.5 shadow-lg">
-          <div className="text-[11px] sm:text-xs text-slate-400">Alpa (A)</div>
-          <div className="mt-1 text-xl sm:text-2xl font-bold text-rose-300">
+        <div className="surface-panel col-span-2 sm:col-span-1 rounded-2xl p-3.5">
+          <div className="text-theme-muted text-[11px] sm:text-xs">
+            Alpa (A)
+          </div>
+          <div className="mt-1 text-xl sm:text-2xl font-bold text-rose-500">
             {stats.A}
           </div>
         </div>

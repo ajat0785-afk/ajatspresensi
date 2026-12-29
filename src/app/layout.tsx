@@ -26,6 +26,17 @@ export const viewport: Viewport = {
   themeColor: "#0b0f19",
 };
 
+const THEME_INIT_SCRIPT = `
+(function(){
+  try {
+    var t = localStorage.getItem('sdn2_theme');
+    var root = document.documentElement;
+    root.classList.remove('light','dark');
+    root.classList.add(t === 'light' ? 'light' : 'dark');
+  } catch(e){}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -34,9 +45,13 @@ export default function RootLayout({
   return (
     <html
       lang="id"
+      suppressHydrationWarning
       className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased dark`}
     >
-      <body className="min-h-full bg-[#0b0f19] text-slate-100 font-sans selection:bg-emerald-400/20 selection:text-emerald-300">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full font-sans selection:bg-emerald-400/20 selection:text-emerald-500">
         {children}
       </body>
     </html>

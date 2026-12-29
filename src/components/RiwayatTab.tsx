@@ -7,13 +7,13 @@ import type { PresensiRecord } from "@/types/presensi";
 function statusBadgeClass(status: string): string {
   switch (status) {
     case "H":
-      return "bg-emerald-400/15 text-emerald-300 border-emerald-400/30";
+      return "badge-status-H";
     case "S":
-      return "bg-amber-400/15 text-amber-300 border-amber-400/30";
+      return "badge-status-S";
     case "I":
-      return "bg-sky-400/15 text-sky-300 border-sky-400/30";
+      return "badge-status-I";
     default:
-      return "bg-rose-400/15 text-rose-300 border-rose-400/30";
+      return "badge-status-A";
   }
 }
 
@@ -43,8 +43,8 @@ export function RiwayatTab({
   }
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#151b26]/85 p-4 sm:p-6 shadow-xl backdrop-blur-md">
-      <h2 className="mb-3 text-base sm:text-lg font-semibold text-white">
+    <section className="surface-panel rounded-2xl p-4 sm:p-6">
+      <h2 className="text-theme-primary mb-3 text-base sm:text-lg font-semibold">
         Riwayat Presensi
       </h2>
 
@@ -55,7 +55,7 @@ export function RiwayatTab({
         <div className="sm:col-span-4">
           <label
             htmlFor="filterBulanRiwayat"
-            className="mb-1 block text-xs font-medium text-slate-400"
+            className="text-theme-muted mb-1 block text-xs font-medium"
           >
             Filter Bulan
           </label>
@@ -64,14 +64,14 @@ export function RiwayatTab({
             type="month"
             value={filterBulan}
             onChange={(e) => setFilterBulan(e.target.value)}
-            className="w-full rounded-xl border border-white/10 bg-[#0d1320] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+            className="input-control w-full rounded-xl px-3 py-2 text-sm"
           />
         </div>
 
         <div className="sm:col-span-5">
           <label
             htmlFor="filterKeyword"
-            className="mb-1 block text-xs font-medium text-slate-400"
+            className="text-theme-muted mb-1 block text-xs font-medium"
           >
             Cari Nama / Catatan
           </label>
@@ -81,7 +81,7 @@ export function RiwayatTab({
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="Ketik kata kunci..."
-            className="w-full rounded-xl border border-white/10 bg-[#0d1320] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+            className="input-control w-full rounded-xl px-3 py-2 text-sm"
           />
         </div>
 
@@ -89,7 +89,7 @@ export function RiwayatTab({
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#0d1320] px-4 py-2 text-sm font-medium text-slate-200 hover:border-emerald-400/60 hover:text-emerald-300 disabled:opacity-60"
+            className="btn-outline-theme inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium disabled:opacity-60"
           >
             <Search className="h-4 w-4" />
             Terapkan Filter
@@ -97,26 +97,24 @@ export function RiwayatTab({
         </div>
       </form>
 
-      <div className="mt-4 overflow-x-auto rounded-xl border border-white/10">
+      <div className="table-shell mt-4 overflow-x-auto rounded-xl">
         <table className="w-full border-collapse text-left text-[11px] sm:text-xs md:text-sm">
           <thead>
-            <tr className="bg-[#0b0f19]/90 text-slate-400">
-              <th className="border-b border-white/10 px-2.5 py-2.5 font-semibold">
+            <tr>
+              <th className="thead-cell px-3 py-3 font-semibold whitespace-nowrap">
                 Tanggal
               </th>
-              <th className="border-b border-white/10 px-2.5 py-2.5 font-semibold">
+              <th className="thead-cell px-3 py-3 font-semibold">
                 Nama Pegawai
               </th>
-              <th className="border-b border-white/10 px-2.5 py-2.5 font-semibold">
+              <th className="thead-cell px-3 py-3 font-semibold text-center">
                 Status
               </th>
-              <th className="border-b border-white/10 px-2.5 py-2.5 font-semibold">
+              <th className="thead-cell px-3 py-3 font-semibold">
                 Catatan &amp; Bukti
               </th>
-              <th className="border-b border-white/10 px-2.5 py-2.5 font-semibold">
-                Sumber
-              </th>
-              <th className="border-b border-white/10 px-2.5 py-2.5 font-semibold">
+              <th className="thead-cell px-3 py-3 font-semibold">Sumber</th>
+              <th className="thead-cell px-3 py-3 font-semibold whitespace-nowrap">
                 Waktu Input
               </th>
             </tr>
@@ -126,7 +124,7 @@ export function RiwayatTab({
               <tr>
                 <td
                   colSpan={6}
-                  className="px-3 py-6 text-center text-slate-400"
+                  className="text-theme-muted px-3 py-8 text-center"
                 >
                   {loading
                     ? "Memuat riwayat presensi..."
@@ -135,26 +133,23 @@ export function RiwayatTab({
               </tr>
             ) : (
               items.map((r) => (
-                <tr
-                  key={r.id_transaksi}
-                  className="border-b border-white/5 hover:bg-white/[0.02]"
-                >
-                  <td className="px-2.5 py-2.5 font-mono text-slate-200 whitespace-nowrap">
+                <tr key={r.id_transaksi} className="tbody-row">
+                  <td className="text-theme-secondary px-3 py-3 font-mono whitespace-nowrap align-middle">
                     {r.tanggal}
                   </td>
-                  <td className="px-2.5 py-2.5 font-medium text-slate-100 break-words min-w-[140px]">
+                  <td className="text-theme-primary px-3 py-3 font-medium break-words min-w-[150px] align-middle">
                     {r.nama_lengkap}
                   </td>
-                  <td className="px-2.5 py-2.5">
+                  <td className="px-3 py-3 text-center align-middle">
                     <span
-                      className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusBadgeClass(
+                      className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${statusBadgeClass(
                         r.status
                       )}`}
                     >
-                      {r.status}
+                      {r.status === "H" ? "✓ Hadir" : r.status}
                     </span>
                   </td>
-                  <td className="px-2.5 py-2.5 text-slate-300 break-words min-w-[150px]">
+                  <td className="text-theme-secondary px-3 py-3 break-words min-w-[160px] align-middle">
                     <div>{r.catatan || "-"}</div>
                     {r.lampiran_url && (
                       <button
@@ -165,17 +160,17 @@ export function RiwayatTab({
                             `Lampiran ${r.nama_lengkap} (${r.tanggal})`
                           )
                         }
-                        className="mt-1 inline-flex items-center gap-1 rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300 hover:bg-emerald-400/20"
+                        className="badge-brand mt-1 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium"
                       >
                         <ImageIcon className="h-3 w-3" />
                         Lihat Foto
                       </button>
                     )}
                   </td>
-                  <td className="px-2.5 py-2.5 text-slate-300">
+                  <td className="text-theme-secondary px-3 py-3 align-middle">
                     {r.metode_input}
                   </td>
-                  <td className="px-2.5 py-2.5 font-mono text-[11px] text-slate-400 whitespace-nowrap">
+                  <td className="text-theme-muted px-3 py-3 font-mono text-[11px] whitespace-nowrap align-middle">
                     {r.timestamp}
                   </td>
                 </tr>
@@ -191,7 +186,7 @@ export function RiwayatTab({
             type="button"
             disabled={loading}
             onClick={() => onLoadMore(filterBulan, keyword)}
-            className="rounded-xl border border-white/15 px-4 py-2 text-xs sm:text-sm font-medium text-slate-200 hover:border-emerald-400/60 hover:text-emerald-300 disabled:opacity-60"
+            className="btn-outline-theme rounded-xl px-4 py-2 text-xs sm:text-sm font-medium disabled:opacity-60"
           >
             {loading ? "Memuat..." : "Muat Lebih Banyak"}
           </button>

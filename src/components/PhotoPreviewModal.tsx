@@ -20,11 +20,14 @@ export function PhotoPreviewModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-[#151b26] shadow-2xl"
+        className="surface-panel w-full max-w-lg overflow-hidden rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-          <h3 className="text-sm font-semibold text-slate-100">
+        <div
+          className="flex items-center justify-between px-4 py-3"
+          style={{ borderBottom: "1px solid var(--border-subtle)" }}
+        >
+          <h3 className="text-theme-primary text-sm font-semibold">
             {title || "Lampiran Foto Presensi"}
           </h3>
           <div className="flex items-center gap-2">
@@ -32,7 +35,7 @@ export function PhotoPreviewModal({
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1 text-xs font-medium text-slate-300 hover:border-emerald-400/50 hover:text-emerald-300"
+              className="btn-outline-theme inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Buka Drive
@@ -41,13 +44,13 @@ export function PhotoPreviewModal({
               type="button"
               onClick={onClose}
               aria-label="Tutup pratinjau"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+              className="text-theme-muted hover:text-theme-primary rounded-lg p-1.5"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
-        <div className="relative flex min-h-[260px] max-h-[75vh] items-center justify-center bg-[#0b0f19] p-3">
+        <div className="surface-sub relative flex min-h-[260px] max-h-[75vh] items-center justify-center p-3">
           <Image
             src={url}
             alt={title || "Foto lampiran presensi"}

@@ -1,14 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, KeyRound, LogIn, School, UserCheck } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  KeyRound,
+  LogIn,
+  Moon,
+  School,
+  Sun,
+  UserCheck,
+} from "lucide-react";
 import { loginPegawaiAction } from "@/actions/auth";
 import type { SessionUser } from "@/types/presensi";
 
 export function LoginView({
+  theme,
+  onToggleTheme,
   onSuccess,
   showToast,
 }: {
+  theme: "dark" | "light";
+  onToggleTheme: () => void;
   onSuccess: (user: SessionUser) => void;
   showToast: (msg: string, tone?: "info" | "error") => void;
 }) {
@@ -41,29 +54,48 @@ export function LoginView({
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-8">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#151b26]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
-        <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-semibold tracking-wide text-emerald-300">
-          <School className="h-3.5 w-3.5" />
-          SD NEGERI 2 CIMAREL
+      <div className="surface-panel w-full max-w-md rounded-2xl p-6 sm:p-8">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="badge-brand inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold tracking-wide">
+            <School className="h-3.5 w-3.5" />
+            SD NEGERI 2 CIMAREL
+          </div>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            title={theme === "dark" ? "Ganti ke Mode Siang" : "Ganti ke Mode Malam"}
+            className="btn-outline-theme inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-medium"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-3.5 w-3.5 text-amber-400" />
+            ) : (
+              <Moon className="h-3.5 w-3.5 text-indigo-500" />
+            )}
+            {theme === "dark" ? "Siang" : "Malam"}
+          </button>
         </div>
 
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-          Presensi Guru & Karyawan
+        <h1 className="text-theme-primary text-xl sm:text-2xl font-bold tracking-tight">
+          Presensi Guru &amp; Karyawan
         </h1>
-        <p className="mt-1.5 mb-6 text-xs sm:text-sm leading-relaxed text-slate-400">
-          Masuk menggunakan Kode Pegawai (contoh: <span className="font-mono text-slate-300">PEG-001</span>) atau NIP dan PIN Anda.
+        <p className="text-theme-muted mt-1.5 mb-6 text-xs sm:text-sm leading-relaxed">
+          Masuk menggunakan Kode Pegawai (contoh:{" "}
+          <span className="text-theme-secondary font-mono font-semibold">
+            PEG-001
+          </span>
+          ) atau NIP dan PIN Anda.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label
               htmlFor="loginId"
-              className="mb-1.5 block text-xs font-medium text-slate-300"
+              className="text-theme-secondary mb-1.5 block text-xs font-medium"
             >
               ID Pegawai / NIP
             </label>
             <div className="relative">
-              <UserCheck className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <UserCheck className="text-theme-muted pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
               <input
                 id="loginId"
                 type="text"
@@ -72,7 +104,7 @@ export function LoginView({
                 placeholder="Contoh: PEG-001"
                 autoComplete="username"
                 required
-                className="w-full rounded-xl border border-white/10 bg-[#0d1320] py-2.5 pr-3 pl-9 text-sm text-slate-100 placeholder:text-slate-500 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+                className="input-control w-full rounded-xl py-2.5 pr-3 pl-9 text-sm"
               />
             </div>
           </div>
@@ -80,12 +112,12 @@ export function LoginView({
           <div>
             <label
               htmlFor="loginPin"
-              className="mb-1.5 block text-xs font-medium text-slate-300"
+              className="text-theme-secondary mb-1.5 block text-xs font-medium"
             >
               PIN
             </label>
             <div className="relative">
-              <KeyRound className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <KeyRound className="text-theme-muted pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
               <input
                 id="loginPin"
                 type={showPin ? "text" : "password"}
@@ -94,13 +126,13 @@ export function LoginView({
                 placeholder="Default: 123456"
                 autoComplete="current-password"
                 required
-                className="w-full rounded-xl border border-white/10 bg-[#0d1320] py-2.5 pr-10 pl-9 text-sm text-slate-100 placeholder:text-slate-500 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+                className="input-control w-full rounded-xl py-2.5 pr-10 pl-9 text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPin((v) => !v)}
                 aria-label={showPin ? "Sembunyikan PIN" : "Tampilkan PIN"}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-200"
+                className="text-theme-muted hover:text-theme-primary absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1"
               >
                 {showPin ? (
                   <EyeOff className="h-4 w-4" />
@@ -114,7 +146,7 @@ export function LoginView({
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-500/10 hover:bg-emerald-300 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/15 hover:bg-emerald-400 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogIn className="h-4 w-4" />
             {loading ? "Memverifikasi..." : "Masuk Aplikasi"}

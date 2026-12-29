@@ -72,18 +72,18 @@ export function PegawaiModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-[#151b26] p-5 shadow-2xl"
+        className="surface-panel w-full max-w-md rounded-2xl p-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-base font-semibold text-white">
+          <h3 className="text-theme-primary text-base font-semibold">
             {pegawai ? `Edit Pegawai (${pegawai.id_pegawai})` : "Tambah Pegawai"}
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup modal"
-            className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+            className="text-theme-muted hover:text-theme-primary rounded-lg p-1"
           >
             <X className="h-4 w-4" />
           </button>
@@ -91,7 +91,7 @@ export function PegawaiModal({
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-400">
+            <label className="text-theme-muted mb-1 block text-xs font-medium">
               Nama Lengkap
             </label>
             <input
@@ -99,12 +99,12 @@ export function PegawaiModal({
               value={nama}
               onChange={(e) => setNama(e.target.value)}
               required
-              className="w-full rounded-xl border border-white/10 bg-[#0d1320] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+              className="input-control w-full rounded-xl px-3 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-400">
+            <label className="text-theme-muted mb-1 block text-xs font-medium">
               NIP
             </label>
             <input
@@ -112,13 +112,13 @@ export function PegawaiModal({
               value={nip}
               onChange={(e) => setNip(e.target.value)}
               placeholder="-"
-              className="w-full rounded-xl border border-white/10 bg-[#0d1320] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+              className="input-control w-full rounded-xl px-3 py-2 text-sm"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-400">
+              <label className="text-theme-muted mb-1 block text-xs font-medium">
                 Pangkat
               </label>
               <input
@@ -126,11 +126,11 @@ export function PegawaiModal({
                 value={pangkat}
                 onChange={(e) => setPangkat(e.target.value)}
                 placeholder="PPPK / Honorer"
-                className="w-full rounded-xl border border-white/10 bg-[#0d1320] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+                className="input-control w-full rounded-xl px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-400">
+              <label className="text-theme-muted mb-1 block text-xs font-medium">
                 Golongan
               </label>
               <input
@@ -138,13 +138,13 @@ export function PegawaiModal({
                 value={golongan}
                 onChange={(e) => setGolongan(e.target.value)}
                 placeholder="IX / -"
-                className="w-full rounded-xl border border-white/10 bg-[#0d1320] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+                className="input-control w-full rounded-xl px-3 py-2 text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-400">
+            <label className="text-theme-muted mb-1 block text-xs font-medium">
               Guru Kelas / Mapel
             </label>
             <input
@@ -152,13 +152,13 @@ export function PegawaiModal({
               value={mapel}
               onChange={(e) => setMapel(e.target.value)}
               required
-              className="w-full rounded-xl border border-white/10 bg-[#0d1320] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+              className="input-control w-full rounded-xl px-3 py-2 text-sm"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-400">
+              <label className="text-theme-muted mb-1 block text-xs font-medium">
                 Role Akses
               </label>
               <select
@@ -166,20 +166,20 @@ export function PegawaiModal({
                 onChange={(e) =>
                   setRole(e.target.value === "Admin" ? "Admin" : "Guru")
                 }
-                className="w-full rounded-xl border border-white/10 bg-[#0d1320] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+                className="input-control w-full rounded-xl px-3 py-2 text-sm"
               >
                 <option value="Guru">Guru</option>
                 <option value="Admin">Admin</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-400">
+              <label className="text-theme-muted mb-1 block text-xs font-medium">
                 Status
               </label>
               <select
                 value={statusAktif}
                 onChange={(e) => setStatusAktif(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#0d1320] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+                className="input-control w-full rounded-xl px-3 py-2 text-sm"
               >
                 <option value="Aktif">Aktif</option>
                 <option value="Nonaktif">Nonaktif</option>
@@ -188,7 +188,7 @@ export function PegawaiModal({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-400">
+            <label className="text-theme-muted mb-1 block text-xs font-medium">
               Set / Reset PIN (kosongkan jika tidak diubah)
             </label>
             <input
@@ -196,7 +196,7 @@ export function PegawaiModal({
               value={pinBaru}
               onChange={(e) => setPinBaru(e.target.value)}
               placeholder="Default: 123456"
-              className="w-full rounded-xl border border-white/10 bg-[#0d1320] px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+              className="input-control w-full rounded-xl px-3 py-2 text-sm"
             />
           </div>
 
@@ -204,14 +204,14 @@ export function PegawaiModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-white/10 px-4 py-2 text-sm font-medium text-slate-300 hover:border-white/25 hover:text-white"
+              className="btn-outline-theme rounded-xl px-4 py-2 text-sm font-medium"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Save className="h-4 w-4" />
               {saving ? "Menyimpan..." : "Simpan"}
