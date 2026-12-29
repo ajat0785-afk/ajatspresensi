@@ -110,13 +110,18 @@ Semua nama tabel menggunakan *snake_case* standar Postgres (tanpa merusak strukt
 ---
 ## ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
 
-- **Status Proyek:** Menunggu persetujuan PRD (`OKE TERAPKAN`) sebelum fase setup Next.js & Neon PostgreSQL dimulai.
+- **Status Proyek:** Selesai migrasi penuh — aplikasi Next.js live di `https://ajatspresensi.vercel.app`, database aktif di Neon PostgreSQL Singapore, dan GAS Drive/Backup Bridge aktif di Deployment ID tetap (`@2`).
 - **Target Deployment:**
   - Website: `https://ajatspresensi.vercel.app`
-  - GitHub: `ajat0785-afk/ajatspresensi` (Public)
-  - Database: Neon PostgreSQL (Region `aws-ap-southeast-1` Singapore)
+  - GitHub: `https://github.com/ajat0785-afk/ajatspresensi` (Public)
+  - Database: Neon PostgreSQL `ajatspresensi-db` (`hidden-dust-42323718`, Region `aws-ap-southeast-1` Singapore)
   - GAS Bridge Script ID: `12NqqL_IfE5Euf0SmZwxLepn7xdUUhL2dvUDHWCrFKmP8jpohYBcq6DBq`
   - GAS Bridge Deployment ID (Tetap): `AKfycbxgzTB8lw1kZX2jpv13RJ_Splxy1yEO3Rghs2724eSDwZIuVJ_VOwrcbh-n_mEQ38DjIg`
-- **Skema Database Terkini:** Belum dibuat (`master_pegawai`, `transaksi_presensi`, `pengaturan_sekolah` siap di-push ke Neon pada Gelombang 1).
+- **Skema Database Terkini (Aktif di Neon):**
+  - `master_pegawai` (`id_pegawai` PK, `no`, `nama_lengkap`, `nip`, `pangkat`, `guru_kelas_mapel`, `golongan`, `status_aktif`, `role`, `pin_hash`, `created_at`, `updated_at`) — auto-seed 10 pegawai (PIN default `123456`)
+  - `transaksi_presensi` (`id_transaksi` PK `PRS-YYYYMMDD-0001`, `tanggal`, `bulan_tahun`, `id_pegawai` FK, `nama_lengkap`, `status`, `catatan`, `metode_input`, `lampiran_url`, `timestamp_label`, `created_at`, `updated_at`) — unique `(tanggal, id_pegawai)`
+  - `pengaturan_sekolah` (`kunci` PK, `nilai`) — auto-seed 4 kunci sekolah SD Negeri 2 Cimarel
 - **Log Pembaruan Resmi:**
-  - *Belum ada eksekusi kode — baru selesai fase Reverse-PRD & `clasp clone`.*
+  - Migrasi penuh frontend & backend GAS ke Next.js 16 + Drizzle + Neon PostgreSQL (`export const dynamic = "force-dynamic"`).
+  - Penambahan kompresi foto browser + endpoint `/api/upload` menuju Google Drive `lh3` & backup Google Sheets via GAS Bridge.
+  - Export Rekap Bulanan ke PDF (`jspdf` + `jspdf-autotable`) dan Word (`.doc`) resmi.
