@@ -340,3 +340,122 @@ export async function getRiwayatPresensiAction(params: {
     };
   }
 }
+
+export async function updateStatusPresensiAction(input: {
+  idTransaksi: string;
+  status: string;
+  catatan?: string;
+}) {
+  try {
+    const user = await getSessionUser();
+    if (!user) {
+      return {
+        success: false,
+        authError: true,
+        message: "Sesi berakhir. Silakan login kembali.",
+      };
+    }
+    if (user.role !== "Admin") {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya Admin yang dapat mengubah status riwayat.",
+      };
+    }
+
+    const idTrx = String(input.idTransaksi || "").trim();
+    const targetStatus = String(input.status || "").toUpperCase();
+    const targetCatatan = String(input.catatan ?? "").trim();
+
+    if (!idTrx) {
+      return { success: false, message: "ID transaksi tidak valid." };
+    }
+    if (
+      targetStatus !== "H" &&
+      targetStatus !== "S" &&
+      targetStatus !== "I" &&
+      targetStatus !== "A"
+    ) {
+      return { success: false, message: "Status kehadiran tidak valid." };
+    }
+
+    const now = getNowJakartaInfo();
+    const [updated] = await db
+      .update(transaksiPresensi)
+      .set({
+        status: targetStatus,
+        catatan: targetCatatan,
+        metodeInput: "Admin",
+        timestampLabel: now.timestamp,
+        updatedAt: new Date(),
+      })
+      .where(eq(transaksiPresensi.idTransaksi, idTrx))
+      .returning();
+
+    if (!updated) {
+      return { success: false, message: "Data presensi tidak ditemukan." };
+    }
+
+    const record = mapPresensiRow(updated);
+    void backupToSheetViaGasBridge("backup_presensi", { ...record });
+
+    return {
+      success: true,
+      message: "Status presensi berhasil diperbarui.",
+      record,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message:
+        "Gagal memperbarui status: " +
+        (err instanceof Error ? err.message : String(err)),
+    };
+  }
+}
+
+export async function hapusPresensiAction(idTransaksi: string) {
+  try {
+    const user = await getSessionUser();
+    if (!user) {
+      return {
+        success: false,
+        authError: true,
+        message: "Sesi berakhir. Silakan login kembali.",
+      };
+    }
+    if (user.role !== "Admin") {
+      return {
+        success: false,
+        message: "Akses ditolak. Hanya Admin yang dapat menghapus data presensi.",
+      };
+    }
+
+    const idTrx = String(idTransaksi || "").trim();
+    if (!idTrx) {
+      return { success: false, message: "ID transaksi tidak valid." };
+    }
+
+    const [deleted] = await db
+      .delete(transaksiPresensi)
+      .where(eq(transaksiPresensi.idTransaksi, idTrx))
+      .returning({ idTransaksi: transaksiPresensi.idTransaksi });
+
+    if (!deleted) {
+      return { success: false, message: "Data presensi tidak ditemukan." };
+    }
+
+    void backupToSheetViaGasBridge("delete_presensi", { id_transaksi: idTrx });
+
+    return {
+      success: true,
+      message: "Data presensi berhasil dihapus.",
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message:
+        "Gagal menghapus data: " +
+        (err instanceof Error ? err.message : String(err)),
+    };
+  }
+}

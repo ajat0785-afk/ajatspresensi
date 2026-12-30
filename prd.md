@@ -110,7 +110,7 @@ Semua nama tabel menggunakan *snake_case* standar Postgres (tanpa merusak strukt
 ---
 ## ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
 
-- **Status Proyek:** Selesai migrasi penuh — aplikasi Next.js live di `https://ajatspresensi.vercel.app`, database aktif di Neon PostgreSQL Singapore, dan GAS Drive/Backup Bridge aktif di Deployment ID tetap (`@2`).
+- **Status Proyek:** Selesai migrasi & pembaruan terkini — aplikasi Next.js live di `https://ajatspresensi.vercel.app`, database aktif di Neon PostgreSQL Singapore, dan GAS Drive/Backup Bridge aktif di Deployment ID tetap (`@3`).
 - **Target Deployment:**
   - Website: `https://ajatspresensi.vercel.app`
   - GitHub: `https://github.com/ajat0785-afk/ajatspresensi` (Public)
@@ -120,10 +120,12 @@ Semua nama tabel menggunakan *snake_case* standar Postgres (tanpa merusak strukt
 - **Skema Database Terkini (Aktif di Neon):**
   - `master_pegawai` (`id_pegawai` PK, `no`, `nama_lengkap`, `nip`, `pangkat`, `guru_kelas_mapel`, `golongan`, `status_aktif`, `role`, `pin_hash`, `created_at`, `updated_at`) — auto-seed 10 pegawai (PIN default `123456`)
   - `transaksi_presensi` (`id_transaksi` PK `PRS-YYYYMMDD-0001`, `tanggal`, `bulan_tahun`, `id_pegawai` FK, `nama_lengkap`, `status`, `catatan`, `metode_input`, `lampiran_url`, `timestamp_label`, `created_at`, `updated_at`) — unique `(tanggal, id_pegawai)`
-  - `pengaturan_sekolah` (`kunci` PK, `nilai`) — auto-seed 4 kunci sekolah SD Negeri 2 Cimarel
+  - `pengaturan_sekolah` (`kunci` PK, `nilai`) — auto-seed 5 kunci sekolah SD Negeri 2 Cimarel (termasuk `Titimangsa_Tempat`)
 - **Log Pembaruan Resmi:**
   - Migrasi penuh frontend & backend GAS ke Next.js 16 + Drizzle + Neon PostgreSQL (`export const dynamic = "force-dynamic"`).
-  - Penambahan kompresi foto browser + endpoint `/api/upload` menuju Google Drive `lh3` & backup Google Sheets via GAS Bridge.
-  - Export Rekap Bulanan ke PDF (`jspdf` + `jspdf-autotable`) dan Word (`.doc`) resmi: simbol Hadir `✓` (vektor di PDF), baris Total bulanan S/I/A/Jml, tanpa teks instansi di bawah `Catatan:`, dan pewarnaan kolom tanggal libur.
+  - Penambahan kompresi foto browser + endpoint `/api/upload` menuju Google Drive `lh3` & backup Google Sheets via GAS Bridge (termasuk sinkron hapus presensi).
+  - Export Rekap Bulanan ke PDF (`jspdf` + `jspdf-autotable` posisi landscape margin atas `3,5 cm` & kiri/kanan/bawah `1 cm`) dan Word (`.doc`) resmi: simbol Hadir `✓` (vektor di PDF), baris Total bulanan S/I/A/Jml, tanpa teks instansi di bawah `Catatan:`, warna merah libur tegas, dan **Titimangsa** di atas `Kepala Sekolah,`.
+  - Menu **Edit Titimangsa** di tab `Rekap & Export`: `Nama Tempat` disimpan ke DB `pengaturan_sekolah`, `Tanggal`/`Bulan`/`Tahun` otomatis ke akhir bulan terpilih dan bisa diedit bebas.
   - Penambahan detektor akhir pekan & Hari Libur Nasional Indonesia (`src/lib/holidays.ts`) di halaman Presensi Harian (tetap dapat input presensi) dan tabel Rekap.
-  - Penambahan tombol **Siang / Malam** (Light / Dark Mode) sejajar dengan tombol `Refresh` dan `Keluar` pada topbar serta perapian seluruh tabel.
+  - Penambahan kolom **Aksi** (**Edit Status** `H`/`S`/`I`/`A` + catatan, dan **Hapus** via modal konfirmasi) pada `Riwayat Presensi` khusus role `Admin`.
+  - Penambahan tombol **Siang / Malam** (Light / Dark Mode) sejajar dengan tombol `Refresh` dan `Keluar`, perbesaran ukuran teks menu, dan perapian seluruh tabel.

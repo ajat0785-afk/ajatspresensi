@@ -15,10 +15,12 @@ export function buildFormalHtml(params: {
   bulanTahun: string;
   pengaturan: PengaturanMap;
   rows: RekapRow[];
+  titimangsa?: string;
 }): string {
   const p = params.pengaturan;
   const blnLabel = formatBulanIndo(params.bulanTahun);
   const dayInfos = getMonthDayInfos(params.bulanTahun);
+  const titimangsaText = String(params.titimangsa || "").trim();
 
   let totalS = 0;
   let totalI = 0;
@@ -26,7 +28,7 @@ export function buildFormalHtml(params: {
   let totalJml = 0;
 
   let html = '<html><head><meta charset="utf-8"><style>';
-  html += "@page { size: landscape; margin: 10mm; }";
+  html += "@page { size: landscape; margin: 35mm 10mm 10mm 10mm; }";
   html +=
     "body { font-family: Arial, sans-serif; color: #0f172a; font-size: 9px; line-height: 1.35; }";
   html += "h2 { margin: 0 0 2px 0; text-align: center; font-size: 13px; }";
@@ -39,8 +41,8 @@ export function buildFormalHtml(params: {
     "table.data td.left, table.data th.left { text-align: left; padding-left: 5px; padding-right: 4px; }";
   html += "table.data th { background-color: #f1f5f9; font-weight: bold; }";
   html += ".meta { margin-top: 4px; font-size: 9.5px; line-height: 1.5; }";
-  html += ".wknd { background-color: #fff1f2; color: #9f1239; }";
-  html += ".natl { background-color: #fee2e2; color: #991b1b; }";
+  html += ".wknd { background-color: #fecaca; color: #991b1b; }";
+  html += ".natl { background-color: #fca5a5; color: #7f1d1d; }";
   html += ".inact { background-color: #e2e8f0; color: #94a3b8; }";
   html += ".tot { background-color: #f1f5f9; font-weight: bold; }";
   html += ".sign { width: 100%; border: none; margin-top: 18px; }";
@@ -54,7 +56,7 @@ export function buildFormalHtml(params: {
     esc(blnLabel) +
     "<br>";
   html +=
-    "Keterangan: &#10003; = Hadir | S = Sakit | I = Izin | A = Alpa / Tanpa Keterangan | Kolom Berwarna = Hari Libur</div>";
+    "Keterangan: &#10003; = Hadir | S = Sakit | I = Izin | A = Alpa / Tanpa Keterangan | Kolom Merah = Hari Libur</div>";
   html += '<table class="data"><thead><tr>';
   html += '<th style="width:24px;">No</th>';
   html += '<th class="left" style="width:165px;">Nama dan NIP Pegawai</th>';
@@ -124,7 +126,8 @@ export function buildFormalHtml(params: {
   }
 
   html += '<tr class="tot">';
-  html += '<td colspan="36" style="text-align:right;padding-right:8px;">TOTAL REKAP BULAN INI</td>';
+  html +=
+    '<td colspan="36" style="text-align:right;padding-right:8px;">TOTAL REKAP BULAN INI</td>';
   html += `<td>${totalS}</td><td>${totalI}</td><td>${totalA}</td><td>${totalJml}</td>`;
   html += "</tr>";
 
@@ -132,7 +135,9 @@ export function buildFormalHtml(params: {
   html += '<table class="sign"><tr>';
   html += '<td style="width:68%;"><strong>Catatan:</strong></td>';
   html +=
-    '<td style="width:32%;">Kepala Sekolah,<br><br><br><br><strong><u>' +
+    '<td style="width:32%;">' +
+    (titimangsaText ? esc(titimangsaText) + "<br>" : "") +
+    "Kepala Sekolah,<br><br><br><br><strong><u>" +
     esc(p.Nama_Kepsek) +
     "</u></strong><br>NIP: " +
     esc(p.NIP_Kepsek) +

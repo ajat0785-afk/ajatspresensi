@@ -8,6 +8,7 @@ export async function getPengaturanSekolah(): Promise<PengaturanMap> {
     Instansi: "PEMERINTAH KABUPATEN BANDUNG BARAT / DINAS PENDIDIKAN",
     Nama_Kepsek: "TEDI PRIATNA, S.Pd.",
     NIP_Kepsek: "197307252007011010",
+    Titimangsa_Tempat: "Cimarel",
   };
 
   try {

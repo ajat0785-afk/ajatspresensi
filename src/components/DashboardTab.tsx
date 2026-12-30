@@ -152,7 +152,7 @@ export function DashboardTab({
   return (
     <section className="surface-panel rounded-2xl p-5 sm:p-6">
       <div className="mb-4">
-        <h2 className="text-theme-primary text-base sm:text-lg font-semibold">
+        <h2 className="text-theme-primary text-lg sm:text-xl font-bold">
           Input Presensi Harian
         </h2>
         <p className="text-theme-muted mt-0.5 text-xs sm:text-sm">
@@ -191,7 +191,7 @@ export function DashboardTab({
             <div>
               <label
                 htmlFor="inputPegawai"
-                className="text-theme-muted mb-1.5 block text-xs font-medium"
+                className="text-theme-muted mb-1.5 block text-xs sm:text-sm font-medium"
               >
                 Pilih Pegawai
               </label>
@@ -214,7 +214,7 @@ export function DashboardTab({
             <div>
               <label
                 htmlFor="inputTanggal"
-                className="text-theme-muted mb-1.5 block text-xs font-medium"
+                className="text-theme-muted mb-1.5 block text-xs sm:text-sm font-medium"
               >
                 Tanggal
               </label>
@@ -231,7 +231,7 @@ export function DashboardTab({
           <div>
             <label
               htmlFor="inputStatus"
-              className="text-theme-muted mb-1.5 block text-xs font-medium"
+              className="text-theme-muted mb-1.5 block text-xs sm:text-sm font-medium"
             >
               Status Kehadiran
             </label>

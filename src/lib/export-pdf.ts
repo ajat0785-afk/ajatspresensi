@@ -21,6 +21,7 @@ export function downloadRekapPdf(params: {
   bulanTahun: string;
   pengaturan: PengaturanMap;
   rows: RekapRow[];
+  titimangsa?: string;
 }): string {
   const doc = new jsPDF({
     orientation: "landscape",
@@ -30,24 +31,33 @@ export function downloadRekapPdf(params: {
 
   const blnLabel = formatBulanIndo(params.bulanTahun);
   const dayInfos = getMonthDayInfos(params.bulanTahun);
+  const titimangsaText = String(params.titimangsa || "").trim();
+
+  // Margin: Atas 3.5 cm (35 mm), Kiri/Kanan/Bawah 1 cm (10 mm)
+  const leftMargin = 10;
+  const topStart = 35;
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
-  doc.text("DAFTAR HADIR GURU DAN KARYAWAN", 148.5, 13, { align: "center" });
+  doc.text("DAFTAR HADIR GURU DAN KARYAWAN", 148.5, topStart + 2, {
+    align: "center",
+  });
   doc.setFontSize(11);
-  doc.text(params.pengaturan.Nama_Sekolah, 148.5, 18.5, { align: "center" });
+  doc.text(params.pengaturan.Nama_Sekolah, 148.5, topStart + 7.5, {
+    align: "center",
+  });
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
-  doc.text(`Bulan/Tahun: ${blnLabel}`, 8, 25);
+  doc.text(`Bulan/Tahun: ${blnLabel}`, leftMargin, topStart + 14);
 
   const legendPrefix = "Keterangan: ";
   const legendSuffix =
-    "    = Hadir  |  S = Sakit  |  I = Izin  |  A = Alpa / Tanpa Keterangan  |  Kolom Berwarna = Hari Libur";
-  doc.text(legendPrefix, 8, 29.8);
+    "    = Hadir  |  S = Sakit  |  I = Izin  |  A = Alpa / Tanpa Keterangan  |  Kolom Merah = Hari Libur";
+  doc.text(legendPrefix, leftMargin, topStart + 18.8);
   const prefixW = doc.getTextWidth(legendPrefix);
-  drawCheckmark(doc, 8 + prefixW + 1.8, 28.9, 0.95, 0.35);
-  doc.text(legendSuffix, 8 + prefixW + 2.6, 29.8);
+  drawCheckmark(doc, leftMargin + prefixW + 1.8, topStart + 17.9, 0.95, 0.35);
+  doc.text(legendSuffix, leftMargin + prefixW + 2.6, topStart + 18.8);
 
   const headRow: string[] = [
     "No",
@@ -66,7 +76,10 @@ export function downloadRekapPdf(params: {
   let totalJml = 0;
 
   const bodyRows: Array<
-    Array<string | { content: string; colSpan?: number; styles?: Record<string, unknown> }>
+    Array<
+      | string
+      | { content: string; colSpan?: number; styles?: Record<string, unknown> }
+    >
   > = params.rows.map((r) => {
     const rowHadir: boolean[] = [];
     const row: Array<string> = [
@@ -92,7 +105,6 @@ export function downloadRekapPdf(params: {
     return row;
   });
 
-  // Baris Total Rekap Sebulan
   bodyRows.push([
     {
       content: "TOTAL REKAP BULAN INI",
@@ -127,14 +139,14 @@ export function downloadRekapPdf(params: {
   }
 
   autoTable(doc, {
-    startY: 32.5,
+    startY: topStart + 21.5,
     head: [headRow],
     body: bodyRows,
-    margin: { left: 8, right: 8 },
+    margin: { top: 35, right: 10, bottom: 10, left: 10 },
     theme: "grid",
     styles: {
-      fontSize: 6.8,
-      cellPadding: { top: 1.4, right: 0.9, bottom: 1.4, left: 0.9 },
+      fontSize: 6.7,
+      cellPadding: { top: 1.3, right: 0.8, bottom: 1.3, left: 0.8 },
       textColor: [15, 23, 42],
       lineColor: [71, 85, 105],
       lineWidth: 0.18,
@@ -145,21 +157,21 @@ export function downloadRekapPdf(params: {
       fillColor: [241, 245, 249],
       textColor: [15, 23, 42],
       fontStyle: "bold",
-      fontSize: 6.8,
+      fontSize: 6.7,
       halign: "center",
       valign: "middle",
     },
     columnStyles: {
-      0: { cellWidth: 7 },
-      1: { cellWidth: 48, halign: "left" },
-      2: { cellWidth: 18 },
-      3: { cellWidth: 24 },
-      4: { cellWidth: 10 },
+      0: { cellWidth: 6.5 },
+      1: { cellWidth: 46, halign: "left" },
+      2: { cellWidth: 17 },
+      3: { cellWidth: 23 },
+      4: { cellWidth: 9.5 },
       ...dayColStyles,
-      36: { cellWidth: 7.6 },
-      37: { cellWidth: 7.6 },
-      38: { cellWidth: 7.6 },
-      39: { cellWidth: 8.6 },
+      36: { cellWidth: 7.8 },
+      37: { cellWidth: 7.8 },
+      38: { cellWidth: 7.8 },
+      39: { cellWidth: 9.0 },
     },
     didParseCell: (data) => {
       const col = data.column.index;
@@ -174,14 +186,14 @@ export function downloadRekapPdf(params: {
           data.cell.styles.fillColor = [226, 232, 240];
           data.cell.styles.textColor = [148, 163, 184];
         } else if (info.isNationalHoliday) {
-          data.cell.styles.fillColor = [254, 226, 226];
+          data.cell.styles.fillColor = [252, 165, 165];
           if (data.section === "head") {
-            data.cell.styles.textColor = [153, 27, 27];
+            data.cell.styles.textColor = [127, 29, 29];
           }
         } else if (info.isWeekend) {
-          data.cell.styles.fillColor = [255, 241, 242];
+          data.cell.styles.fillColor = [254, 202, 202];
           if (data.section === "head") {
-            data.cell.styles.textColor = [159, 18, 57];
+            data.cell.styles.textColor = [153, 27, 27];
           }
         }
       }
@@ -204,28 +216,35 @@ export function downloadRekapPdf(params: {
 
   const finalY =
     (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable
-      ?.finalY ?? 155;
+      ?.finalY ?? 150;
 
-  let signY = finalY + 9;
-  if (signY > 180) {
+  let signY = finalY + 7.5;
+  const neededSignHeight = titimangsaText ? 27 : 23;
+  // Batas bawah 1 cm (210 - 10 = 200 mm)
+  if (signY + neededSignHeight > 200) {
     doc.addPage();
-    signY = 20;
+    signY = 38;
   }
 
   doc.setFontSize(8.5);
   doc.setFont("helvetica", "bold");
-  doc.text("Catatan:", 8, signY);
+  doc.text("Catatan:", leftMargin, signY);
 
-  const rightX = 210;
+  const rightX = 208;
+  let cursorY = signY;
   doc.setFont("helvetica", "normal");
-  doc.text("Kepala Sekolah,", rightX, signY);
+  if (titimangsaText) {
+    doc.text(titimangsaText, rightX, cursorY);
+    cursorY += 4.5;
+  }
+  doc.text("Kepala Sekolah,", rightX, cursorY);
   doc.setFont("helvetica", "bold");
-  doc.text(params.pengaturan.Nama_Kepsek, rightX, signY + 17);
+  doc.text(params.pengaturan.Nama_Kepsek, rightX, cursorY + 16);
   const kepsekW = doc.getTextWidth(params.pengaturan.Nama_Kepsek);
   doc.setLineWidth(0.25);
-  doc.line(rightX, signY + 17.8, rightX + kepsekW, signY + 17.8);
+  doc.line(rightX, cursorY + 16.8, rightX + kepsekW, cursorY + 16.8);
   doc.setFont("helvetica", "normal");
-  doc.text(`NIP: ${params.pengaturan.NIP_Kepsek}`, rightX, signY + 22);
+  doc.text(`NIP: ${params.pengaturan.NIP_Kepsek}`, rightX, cursorY + 21);
 
   const fileName = `Daftar_Hadir_${params.bulanTahun}_SDN2_Cimarel.pdf`;
   doc.save(fileName);

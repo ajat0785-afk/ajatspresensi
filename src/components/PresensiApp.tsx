@@ -412,7 +412,7 @@ export function PresensiApp({
               key={tab.id}
               type="button"
               onClick={() => handleSwitchTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm sm:text-base font-semibold transition ${
                 activeTab === tab.id ? "badge-brand" : "btn-outline-theme"
               }`}
             >
@@ -426,7 +426,7 @@ export function PresensiApp({
               key={tab.id}
               type="button"
               onClick={() => handleSwitchTab(tab.id)}
-              className={`hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition ${
+              className={`hidden sm:inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm sm:text-base font-semibold transition ${
                 activeTab === tab.id ? "badge-brand" : "btn-outline-theme"
               }`}
             >
@@ -442,7 +442,7 @@ export function PresensiApp({
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Menu lainnya"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold ${
                 activeTab === "rekap" || activeTab === "pegawai"
                   ? "badge-brand"
                   : "btn-outline-theme"
@@ -453,13 +453,13 @@ export function PresensiApp({
             </button>
 
             {mobileMenuOpen && (
-              <div className="surface-panel absolute right-0 top-11 z-40 w-48 rounded-xl p-1.5">
+              <div className="surface-panel absolute right-0 top-12 z-40 w-52 rounded-xl p-1.5">
                 {visibleTabs.slice(2).map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => handleSwitchTab(tab.id)}
-                    className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold ${
+                    className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
                       activeTab === tab.id
                         ? "badge-brand"
                         : "text-theme-secondary hover:opacity-80"
@@ -478,42 +478,42 @@ export function PresensiApp({
       {/* Grid Statistik Kompak (2-3 kolom di HP, 5 kolom di desktop) */}
       <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 sm:gap-3">
         <div className="surface-panel rounded-2xl p-3.5">
-          <div className="text-theme-muted text-[11px] sm:text-xs">
+          <div className="text-theme-muted text-xs sm:text-sm font-medium">
             Pegawai Aktif
           </div>
-          <div className="text-theme-primary mt-1 text-xl sm:text-2xl font-bold">
+          <div className="text-theme-primary mt-1 text-2xl sm:text-3xl font-bold">
             {stats.total}
           </div>
         </div>
         <div className="surface-panel rounded-2xl p-3.5">
-          <div className="text-theme-muted text-[11px] sm:text-xs">
+          <div className="text-theme-muted text-xs sm:text-sm font-medium">
             Hadir Hari Ini
           </div>
-          <div className="mt-1 text-xl sm:text-2xl font-bold text-emerald-500">
+          <div className="mt-1 text-2xl sm:text-3xl font-bold text-emerald-500">
             {stats.H}
           </div>
         </div>
         <div className="surface-panel rounded-2xl p-3.5">
-          <div className="text-theme-muted text-[11px] sm:text-xs">
+          <div className="text-theme-muted text-xs sm:text-sm font-medium">
             Sakit (S)
           </div>
-          <div className="mt-1 text-xl sm:text-2xl font-bold text-amber-500">
+          <div className="mt-1 text-2xl sm:text-3xl font-bold text-amber-500">
             {stats.S}
           </div>
         </div>
         <div className="surface-panel rounded-2xl p-3.5">
-          <div className="text-theme-muted text-[11px] sm:text-xs">
+          <div className="text-theme-muted text-xs sm:text-sm font-medium">
             Izin (I)
           </div>
-          <div className="mt-1 text-xl sm:text-2xl font-bold text-sky-500">
+          <div className="mt-1 text-2xl sm:text-3xl font-bold text-sky-500">
             {stats.I}
           </div>
         </div>
         <div className="surface-panel col-span-2 sm:col-span-1 rounded-2xl p-3.5">
-          <div className="text-theme-muted text-[11px] sm:text-xs">
+          <div className="text-theme-muted text-xs sm:text-sm font-medium">
             Alpa (A)
           </div>
-          <div className="mt-1 text-xl sm:text-2xl font-bold text-rose-500">
+          <div className="mt-1 text-2xl sm:text-3xl font-bold text-rose-500">
             {stats.A}
           </div>
         </div>
@@ -534,6 +534,7 @@ export function PresensiApp({
 
       {activeTab === "riwayat" && (
         <RiwayatTab
+          isAdmin={isAdmin}
           defaultBulan={bulanTahun}
           items={riwayatItems}
           hasMore={riwayatHasMore}
@@ -541,15 +542,29 @@ export function PresensiApp({
           onFilter={(b, kw) => void loadRiwayat(b, kw, true, false)}
           onLoadMore={(b, kw) => void loadRiwayat(b, kw, false, false)}
           onPreviewPhoto={(url, title) => setPhotoPreview({ url, title })}
+          onMutated={() => {
+            riwayatCacheRef.current = {};
+            rekapCacheRef.current = {};
+            void loadInitialBundle(true);
+          }}
+          onAuthError={() => void handleLogout()}
+          showToast={showToast}
         />
       )}
 
       {activeTab === "rekap" && isAdmin && (
         <RekapTab
           defaultBulan={bulanTahun}
+          defaultTempat={pengaturan?.Titimangsa_Tempat || "Cimarel"}
           rekap={rekapData}
           loading={rekapLoading}
           onLoadRekap={loadRekap}
+          onTempatSaved={(tempat) => {
+            setPengaturan((prev) =>
+              prev ? { ...prev, Titimangsa_Tempat: tempat } : prev
+            );
+            rekapCacheRef.current = {};
+          }}
           onAuthError={() => void handleLogout()}
           showToast={showToast}
         />

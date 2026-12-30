@@ -77,7 +77,7 @@ export async function uploadPhotoViaGasBridge(
 }
 
 export async function backupToSheetViaGasBridge(
-  action: "backup_presensi" | "backup_pegawai",
+  action: "backup_presensi" | "backup_pegawai" | "delete_presensi",
   payload: Record<string, unknown>
 ): Promise<void> {
   const cfg = getBridgeConfig();

@@ -2,7 +2,7 @@
 
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { masterPegawai, transaksiPresensi } from "@/db/schema";
+import { masterPegawai, pengaturanSekolah, transaksiPresensi } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
 import { getNowJakartaInfo } from "@/lib/date";
 import { buildFormalHtml } from "@/lib/export-html";
@@ -94,7 +94,48 @@ export async function getRekapBulananDataAction(
   }
 }
 
-export async function exportRekapWordAction(bulanTahun?: string) {
+export async function simpanTitimangsaTempatAction(tempat: string) {
+  try {
+    const user = await getSessionUser();
+    if (!user) {
+      return { success: false, authError: true, message: "Sesi berakhir." };
+    }
+    if (user.role !== "Admin") {
+      return { success: false, message: "Akses ditolak." };
+    }
+
+    const cleanTempat = String(tempat || "").trim();
+    if (!cleanTempat) {
+      return { success: false, message: "Nama tempat titimangsa wajib diisi." };
+    }
+
+    await db
+      .insert(pengaturanSekolah)
+      .values({ kunci: "Titimangsa_Tempat", nilai: cleanTempat })
+      .onConflictDoUpdate({
+        target: pengaturanSekolah.kunci,
+        set: { nilai: cleanTempat },
+      });
+
+    return {
+      success: true,
+      tempat: cleanTempat,
+      message: "Nama tempat titimangsa disimpan ke database.",
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message:
+        "Gagal menyimpan titimangsa: " +
+        (err instanceof Error ? err.message : String(err)),
+    };
+  }
+}
+
+export async function exportRekapWordAction(
+  bulanTahun?: string,
+  titimangsa?: string
+) {
   try {
     const rekap = await getRekapBulananDataAction(bulanTahun);
     if (!rekap.success || !rekap.rows || !rekap.pengaturan || !rekap.bulanTahun) {
@@ -108,6 +149,7 @@ export async function exportRekapWordAction(bulanTahun?: string) {
       bulanTahun: rekap.bulanTahun,
       pengaturan: rekap.pengaturan,
       rows: rekap.rows,
+      titimangsa,
     });
     const fileName = `Daftar_Hadir_${rekap.bulanTahun}_SDN2_Cimarel.doc`;
     return {

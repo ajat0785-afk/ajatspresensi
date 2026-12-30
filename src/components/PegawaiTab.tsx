@@ -15,13 +15,13 @@ export function PegawaiTab({
   return (
     <section className="surface-panel rounded-2xl p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-theme-primary text-base sm:text-lg font-semibold">
+        <h2 className="text-theme-primary text-lg sm:text-xl font-bold">
           Master Data Guru &amp; Karyawan
         </h2>
         <button
           type="button"
           onClick={onAdd}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-400"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-400"
         >
           <UserPlus className="h-4 w-4" />
           Tambah Pegawai
@@ -29,7 +29,7 @@ export function PegawaiTab({
       </div>
 
       <div className="table-shell overflow-x-auto rounded-xl">
-        <table className="w-full border-collapse text-left text-[11px] sm:text-xs md:text-sm">
+        <table className="w-full border-collapse text-left text-xs sm:text-sm">
           <thead>
             <tr>
               <th className="thead-cell px-3 py-3 font-semibold whitespace-nowrap">

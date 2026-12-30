@@ -128,6 +128,7 @@ const SEED_PENGATURAN = [
   },
   { kunci: "Nama_Kepsek", nilai: "TEDI PRIATNA, S.Pd." },
   { kunci: "NIP_Kepsek", nilai: "197307252007011010" },
+  { kunci: "Titimangsa_Tempat", nilai: "Cimarel" },
 ];
 
 export async function ensureDatabaseSeeded(): Promise<void> {

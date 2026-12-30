@@ -49,6 +49,7 @@ export interface PengaturanMap {
   Instansi: string;
   Nama_Kepsek: string;
   NIP_Kepsek: string;
+  Titimangsa_Tempat: string;
   [key: string]: string;
 }
 
